@@ -11,7 +11,6 @@ import os
 import uuid
 
 # ---------- Configuration DB ----------
-# Lu depuis variables d'environnement injectées par k8s depuis le Secret
 DB_USER = os.getenv("POSTGRES_USER", "booksuser")
 DB_PASSWORD = os.getenv("POSTGRES_PASSWORD", "booksPass2026")
 DB_NAME = os.getenv("POSTGRES_DB", "booksdb")
@@ -20,7 +19,7 @@ DB_PORT = os.getenv("DB_PORT", "5432")
 
 DATABASE_URL = f"postgresql+psycopg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
-# pool_pre_ping : teste la connexion avant chaque requête (évite erreurs sur connexions coupées)
+
 engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_size=5, max_overflow=10)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -29,7 +28,7 @@ class Base(DeclarativeBase):
     pass
 
 
-# ---------- Modèle SQLAlchemy (table en DB) ----------
+# ---------- Modèle SQLAlchemy  ----------
 class BookDB(Base):
     __tablename__ = "books"
     id = Column(String, primary_key=True)
@@ -39,7 +38,7 @@ class BookDB(Base):
     available = Column(Boolean, default=True, nullable=False)
 
 
-# ---------- Modèles Pydantic (API) ----------
+# ---------- Modèles Pydantic  ----------
 class BookCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     author: str = Field(..., min_length=1, max_length=100)
@@ -71,7 +70,6 @@ def get_db():
 def startup():
     """Au démarrage : crée les tables si elles n'existent pas + seed."""
     Base.metadata.create_all(bind=engine)
-    # Seed : ajouter des livres de démo si la table est vide
     db = SessionLocal()
     try:
         if db.query(BookDB).count() == 0:

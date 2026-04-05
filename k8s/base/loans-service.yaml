@@ -26,9 +26,8 @@ spec:
         - name: PORT
           value: "8000"
         - name: DB_HOST
-          value: "postgres-loans"  # nom du Service PostgreSQL, pas besoin de .svc.cluster.local
-        # 🎯 CLÉ DE CETTE ÉTAPE : on dit à loans-service comment joindre books-service.
-        # "books-service" est le NOM DNS du Service k8s — Kubernetes résout ça automatiquement.
+          value: "postgres-loans"  
+      
         - name: BOOKS_SERVICE_URL
           value: "http://books-service"
         envFrom:

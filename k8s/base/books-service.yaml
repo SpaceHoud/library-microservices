@@ -5,7 +5,6 @@ metadata:
   labels:
     app: books-service
 spec:
-  # 2 replicas = haute dispo. Si un pod meurt, l'autre sert les requêtes le temps que k8s redémarre le mort.
   replicas: 2
   selector:
     matchLabels:
@@ -27,31 +26,26 @@ spec:
         - name: PORT
           value: "8000"
         - name: DB_HOST
-          value: "postgres-books"  # nom du Service PostgreSQL, pas besoin de .svc.cluster.local
-        # Resources : indispensables en production.
-        # requests = ce qui est GARANTI au pod (utilisé pour scheduling)
-        # limits = maximum autorisé (au-delà : throttling CPU ou OOM kill pour la mémoire)
+          value: "postgres-books"  
+
         envFrom:
         - secretRef:
             name: books-db-secret
         resources:
           requests:
-            cpu: "50m"       # 0.05 CPU
+            cpu: "50m"       
             memory: "64Mi"
           limits:
-            cpu: "200m"      # 0.2 CPU max
+            cpu: "200m"     
             memory: "256Mi"
-        # Liveness = "le pod est-il VIVANT ?" Si ko : redémarrage du pod.
         livenessProbe:
           httpGet:
             path: /health
             port: 8000
-          initialDelaySeconds: 10  # laisser à l'app le temps de démarrer
+          initialDelaySeconds: 10  
           periodSeconds: 10
           timeoutSeconds: 3
           failureThreshold: 3
-        # Readiness = "le pod est-il PRÊT à recevoir du trafic ?" Si ko : retiré du Service.
-        # Subtil : un pod qui démarre peut être LIVE sans être READY (DB pas encore connectée par ex.)
         readinessProbe:
           httpGet:
             path: /health
@@ -68,13 +62,12 @@ metadata:
   labels:
     app: books-service
 spec:
-  # ClusterIP = IP interne au cluster, pas accessible depuis l'extérieur.
-  # C'est voulu : l'accès externe passera par la Gateway (étape 2).
+
   type: ClusterIP
   selector:
-    app: books-service   # matche les pods avec ce label
+    app: books-service   
   ports:
-  - port: 80             # port du Service (ce qu'on appelle)
-    targetPort: 8000     # port du container (où on route)
+  - port: 80             
+    targetPort: 8000    
     protocol: TCP
     name: http
