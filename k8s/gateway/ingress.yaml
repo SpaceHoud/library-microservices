@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: library-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: library.local
+    http:
+      paths:
+      - path: /books-api(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: books-service
+            port:
+              number: 80
+      # 🆕 Nouvelle route pour loans-service
+      - path: /loans-api(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: loans-service
+            port:
+              number: 80

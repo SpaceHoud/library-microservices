@@ -1,0 +1,21 @@
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: books-service-dr
+  namespace: default
+spec:
+  host: books-service.default.svc.cluster.local
+  trafficPolicy:
+    tls:
+      mode: DISABLE
+---
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: loans-service-dr
+  namespace: default
+spec:
+  host: loans-service.default.svc.cluster.local
+  trafficPolicy:
+    tls:
+      mode: DISABLE

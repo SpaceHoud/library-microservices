@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+
+# Environnements virtuels
+envProjet/
+venv/
+.venv/
+env/
+
+# Istio client (trop lourd)
+istio-*/
+
+# Secrets (ne JAMAIS commit)
+*.env
+.env
+secrets.yaml
+*-secret.yaml
+kubeconfig
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

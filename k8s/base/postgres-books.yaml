@@ -1,0 +1,75 @@
+# Service headless : nécessaire pour StatefulSet.
+# "headless" (clusterIP: None) = pas de load-balancing, DNS pointe directement vers le pod.
+# Indispensable pour les DBs car chaque instance a une identité unique.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-books
+  labels:
+    app: postgres-books
+spec:
+  clusterIP: None  # headless
+  selector:
+    app: postgres-books
+  ports:
+  - port: 5432
+    targetPort: 5432
+    name: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-books
+spec:
+  serviceName: postgres-books
+  replicas: 1  # une seule instance (pas de clustering PostgreSQL ici, trop complexe)
+  selector:
+    matchLabels:
+      app: postgres-books
+  template:
+    metadata:
+      labels:
+        app: postgres-books
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports:
+        - containerPort: 5432
+          name: postgres
+        # Variables d'env lues depuis le Secret (pas de valeur en clair ici !)
+        envFrom:
+        - secretRef:
+            name: books-db-secret
+        # Monter le volume persistant sur le dossier de données de PostgreSQL
+        volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+          subPath: postgres  # sous-dossier pour éviter que postgres utilise la racine du volume
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        # Readiness : teste si postgres accepte les connexions
+        readinessProbe:
+          exec:
+            command: ["pg_isready", "-U", "booksuser", "-d", "booksdb"]
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        livenessProbe:
+          exec:
+            command: ["pg_isready", "-U", "booksuser"]
+          initialDelaySeconds: 30
+          periodSeconds: 10
+  # Le StatefulSet demande un volume persistant, Kubernetes le crée automatiquement
+  volumeClaimTemplates:
+  - metadata:
+      name: postgres-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 1Gi

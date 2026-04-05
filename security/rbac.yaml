@@ -1,0 +1,60 @@
+# ========================================
+# ServiceAccounts : identités des services
+# ========================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: books-service-sa
+  namespace: default
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: loans-service-sa
+  namespace: default
+---
+# ========================================
+# Role : permissions dans le namespace "default"
+# ========================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: default
+  name: microservice-reader
+rules:
+# Lecture seule sur ressources de base
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints"]
+  verbs: ["get", "list", "watch"]
+# AUCUN droit sur secrets : un service applicatif ne doit pas pouvoir lister les secrets.
+---
+# ========================================
+# RoleBindings : associer SA <-> Role
+# ========================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: books-service-binding
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: books-service-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: microservice-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: loans-service-binding
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: loans-service-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: microservice-reader
+  apiGroup: rbac.authorization.k8s.io
